@@ -1,0 +1,32 @@
+﻿MON CARTABLE - révisions de CP (français, arabe, anglais, maths)
+=================================================================
+
+1. INSTALLER (la première fois)
+   - Avant de décompresser : clic droit sur le fichier « mon-cartable-windows.zip »
+     > Propriétés > cochez « Débloquer » > OK.
+   - Clic droit sur le fichier zip > « Extraire tout... ».
+   - Ouvrez le dossier « mon-cartable » (vous pouvez le placer où vous voulez,
+     par exemple dans « Documents »).
+
+2. OUVRIR MON CARTABLE
+   - Double-cliquez sur « Demarrer ».
+   - Le navigateur s'ouvre tout seul sur Mon cartable.
+   - Une fenêtre noire reste ouverte : c'est normal. Laissez-la ouverte
+     pendant que les enfants jouent, et fermez-la pour arrêter.
+   - Si Windows affiche « Windows a protégé votre ordinateur » :
+     cliquez sur « Informations complémentaires » puis « Exécuter quand même ».
+
+3. METTRE À JOUR (nouveaux exercices)
+   - Fermez la fenêtre noire de Mon cartable.
+   - Double-cliquez sur « Mettre-a-jour » (il faut Internet).
+   - Les profils et les résultats des enfants sont conservés.
+
+4. LA VOIX (lecture des mots et des consignes)
+   - Utilisez de préférence Microsoft Edge : il contient de très bonnes voix
+     en français, en arabe et en anglais (avec Internet).
+   - Sans Edge, ajoutez la voix arabe dans Windows : Paramètres > Heure et langue
+     > Voix > Ajouter des voix > Arabe, puis redémarrez le navigateur.
+
+5. SAUVEGARDE
+   - Les profils et les résultats sont dans le dossier « donnees ».
+     Copiez ce dossier pour les sauvegarder.

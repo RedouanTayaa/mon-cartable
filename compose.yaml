@@ -1,0 +1,27 @@
+# Mon cartable — environnement Docker (OrbStack)
+#   docker compose up -d        → http://localhost:8000
+services:
+  app:
+    build: docker/php
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      TZ: Europe/Paris
+    restart: unless-stopped
+
+  # Serveur Vite (rechargement automatique du front pendant le développement)
+  vite:
+    image: node:24-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev"
+    restart: unless-stopped
+
+volumes:
+  node_modules:

@@ -1,0 +1,61 @@
+# À chaque envoi sur « main » : fabrique le paquet Windows, l'essaie, puis le publie
+# comme nouvelle version (le bouton « Mettre-a-jour » télécharge toujours la dernière).
+name: Paquet Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paquet-windows
+  cancel-in-progress: true
+
+jobs:
+  paquet:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP et Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite, sqlite3, mbstring, fileinfo, openssl
+          tools: composer
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Dépendances PHP (sans les outils de développement)
+        run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+
+      - name: Compiler le front (React)
+        shell: pwsh
+        run: |
+          npm ci
+          if ($LASTEXITCODE -ne 0) { npm install --no-audit --no-fund }
+          npm run build
+
+      - name: Assembler le paquet
+        shell: pwsh
+        run: ./windows/build-package.ps1
+
+      - name: Essayer le paquet (démarrage, mise à jour, données conservées)
+        shell: pwsh
+        run: ./windows/test-package.ps1
+
+      - name: Publier la version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$env:GITHUB_RUN_NUMBER" dist/mon-cartable-windows.zip `
+            --title "Mon cartable - version $env:GITHUB_RUN_NUMBER" `
+            --notes "Paquet Windows prêt à l'emploi : téléchargez mon-cartable-windows.zip et suivez LISEZ-MOI.txt." `
+            --latest

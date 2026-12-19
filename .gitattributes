@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+
+/.github export-ignore
+CHANGELOG.md export-ignore
+.styleci.yml export-ignore
+
+# Scripts Windows : fins de ligne Windows
+*.bat eol=crlf
+*.ps1 eol=crlf
+windows/LISEZ-MOI.txt eol=crlf
