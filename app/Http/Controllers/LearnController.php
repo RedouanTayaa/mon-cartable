@@ -28,6 +28,41 @@ class LearnController extends Controller
         ]);
     }
 
+    /** Coran : la liste des sourates */
+    public function coran(Profile $profile): Response
+    {
+        return Inertia::render('Coran/Index', [
+            ...$this->props($profile),
+            'listens' => $this->listens($profile),
+        ]);
+    }
+
+    /** Coran : écouter une sourate */
+    public function sourate(Profile $profile, string $sourate): Response
+    {
+        return Inertia::render('Coran/Player', [
+            ...$this->props($profile),
+            'sourateId' => $sourate,
+            'listens' => $this->listens($profile),
+        ]);
+    }
+
+    /**
+     * Nombre d'écoutes complètes par sourate : { fatiha: 3 }
+     *
+     * @return object
+     */
+    private function listens(Profile $profile)
+    {
+        return (object) $profile->attempts()
+            ->where('subject', 'coran')
+            ->selectRaw('activity, COUNT(*) as n')
+            ->groupBy('activity')
+            ->pluck('n', 'activity')
+            ->map(fn ($n) => (int) $n)
+            ->all();
+    }
+
     public function subject(Profile $profile, string $subject): Response
     {
         return Inertia::render('Subject', [

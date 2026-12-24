@@ -80,6 +80,8 @@ Tout se trouve dans de simples listes en haut des fichiers `resources/js/content
 - **Maths** (`maths.tsx`) : les nombres sont tirés automatiquement (additions, soustractions, dizaines, décomposer, plusieurs additions, centaines). Les histoires des problèmes sont dans `MODELES`, les objets à acheter dans `ACHATS`. Billets et pièces : `resources/js/components/Money.tsx`
 
 Chaque partie tire de nouvelles questions au hasard dans ces listes.
+- **Coran** (`coran.ts`) : la liste `SOURATES` (nom en arabe, identifiant de la vidéo YouTube).
+  Le lecteur verrouillé (pas de clic vers YouTube, pas de vidéo suivante) est dans `resources/js/components/LockedVideo.tsx`.
 
 ## Défi du jour
 

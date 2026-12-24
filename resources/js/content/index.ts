@@ -1,5 +1,6 @@
 /* Catalogue des matières (l'ordre ici = l'ordre sur l'écran d'accueil) */
 import { shuffle } from '@/lib/core';
+import { CORAN as CORAN_INFO, SOURATES } from './coran';
 import type { Activity, Question, Subject } from '@/lib/types';
 import { anglais } from './anglais';
 import { arabe } from './arabe';
@@ -43,8 +44,18 @@ export const DEFI: Subject = {
     activities: [defiActivity],
 };
 
-/** Cherche une matière (le défi compris) */
-export const findSubject = (id: string) => SUBJECTS.find((s) => s.id === id) ?? (id === DEFI.id ? DEFI : undefined);
+/** Le Coran n'a pas d'exercices : chaque sourate est une « activité » pour le suivi des écoutes */
+const CORAN_SUBJECT: Subject = {
+    ...CORAN_INFO, lang: 'ar-SA',
+    activities: SOURATES.map((s) => ({
+        id: s.id, icon: '🎧', title: `${s.latin} (${s.nom})`,
+        instruction: { text: '' }, make: () => [],
+    })),
+};
+
+/** Cherche une matière (le défi et le Coran compris) */
+export const findSubject = (id: string) =>
+    SUBJECTS.find((s) => s.id === id) ?? (id === DEFI.id ? DEFI : id === CORAN_SUBJECT.id ? CORAN_SUBJECT : undefined);
 
 /** 'arabe/lettres' → { subject, activity } */
 export function describe(key: string) {

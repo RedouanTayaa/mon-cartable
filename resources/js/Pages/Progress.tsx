@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import type { CSSProperties } from 'react';
 import Stars from '@/components/Stars';
 import { describe, resolveItem, SUBJECTS } from '@/content';
+import { CORAN, SOURATES } from '@/content/coran';
 import { langClass, url } from '@/lib/core';
 import type { Profile } from '@/lib/types';
 
@@ -119,6 +120,29 @@ export default function Progress({ profile, summary, activities, days, weak, mas
                         </table>
                     </div>
                 ))}
+            </section>
+
+            <section className="panel">
+                <h2>{CORAN.icon} Coran</h2>
+                <div className="subject-stats">
+                    <table>
+                        <thead>
+                            <tr><th>Sourate</th><th>Écoutes</th><th>Dernière écoute</th></tr>
+                        </thead>
+                        <tbody>
+                            {SOURATES.map((s) => {
+                                const st = activities[`coran/${s.id}`];
+                                return (
+                                    <tr key={s.id} className={st ? '' : 'never'}>
+                                        <td><span className="ar" dir="rtl">{s.nom}</span> <small>({s.latin})</small></td>
+                                        <td>{st?.plays ?? '—'}</td>
+                                        <td>{st ? dateFmt.format(new Date(st.lastAt)) : 'jamais'}</td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
             </section>
 
             <section className="panel">

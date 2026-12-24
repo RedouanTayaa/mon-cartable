@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/react';
 import type { CSSProperties } from 'react';
 import { DEFI, SUBJECTS } from '@/content';
+import { CORAN } from '@/content/coran';
 import { dirOf, langClass, url } from '@/lib/core';
 import type { BestStars, Profile } from '@/lib/types';
 
@@ -42,6 +43,12 @@ export default function Home({ profile, best, defiToday }: { profile: Profile; b
                         <span className="progress">★ {starsOf(s.id)} / {s.activities.length * 3}</span>
                     </Link>
                 ))}
+                <Link href={url.coran(profile.id)} className="subject-card card-3d" style={{ '--accent': CORAN.color } as CSSProperties}>
+                    <span className="icon">{CORAN.icon}</span>
+                    <span className="name">{CORAN.name}</span>
+                    <span className="native ar" dir="rtl">{CORAN.native}</span>
+                    <span className="progress">▶ Écouter les sourates</span>
+                </Link>
             </div>
         </div>
     );

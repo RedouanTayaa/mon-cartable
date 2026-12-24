@@ -119,7 +119,7 @@ a { color: inherit; text-decoration: none; }
 /* ---------- Barre du haut ---------- */
 .topbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 8px 0 18px; }
 .topbar-title { font-size: clamp(1.4rem, 4vw, 2rem); margin: 0; flex: 1; min-width: 180px; }
-.topbar-native { font-size: .9em; color: var(--muted); margin-inline-start: 12px; font-weight: 500; }
+.topbar-native { font-size: .9em; color: var(--muted); margin-left: 12px; font-weight: 500; }
 .dots { display: flex; gap: 8px; flex-wrap: wrap; }
 .dot { width: 16px; height: 16px; border-radius: 50%; background: #E8DECC; transition: background .3s, box-shadow .3s; }
 .dot.current { background: #fff; box-shadow: 0 0 0 3px var(--accent); }
@@ -724,3 +724,55 @@ a { color: inherit; text-decoration: none; }
 .prompt-intro { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; font-weight: 700; font-size: 1.1rem; max-width: 560px; }
 .prompt-intro .ar { font-size: 1.4rem; }
 .prompt-intro-label { font-size: .85rem; font-weight: 700; color: var(--muted); background: #F3EDE2; border-radius: 999px; padding: 2px 12px; }
+
+/* =========================================================================
+   CORAN — liste des sourates et lecteur verrouillé
+   ========================================================================= */
+.sourate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+.sourate-card {
+  --shade: #0B5C55;
+  background: linear-gradient(160deg, #0F766E, #115E59); color: #fff;
+  padding: 18px 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+}
+.sourate-num {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .18); border: 2px solid #FCD34D; color: #FDE68A; font-weight: 700;
+}
+.sourate-name { font-size: clamp(1.8rem, 5vw, 2.3rem); line-height: 1.6; }
+.sourate-latin { opacity: .85; font-size: 1rem; }
+.sourate-listens { margin-top: 6px; background: rgba(255, 255, 255, .18); border-radius: 999px; padding: 4px 14px; font-weight: 700; font-size: .95rem; }
+.sourate-listens.on { background: #FDE68A; color: #115E59; }
+
+.locked-video { max-width: 960px; margin: 0 auto; background: #0B1F1D; border-radius: 24px; padding: 12px; box-shadow: var(--shadow); }
+.locked-video:fullscreen { max-width: none; border-radius: 0; display: flex; flex-direction: column; justify-content: center; }
+.video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #000; }
+.video-host, .video-host iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-shield { position: absolute; inset: 0; z-index: 2; cursor: pointer; }
+.video-cover {
+  position: absolute; inset: 0; z-index: 3; border: none; color: #fff; font: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px;
+  background: radial-gradient(circle at 50% 40%, rgba(15, 118, 110, .92), rgba(6, 40, 37, .97)); cursor: pointer; text-align: center;
+}
+.video-cover.ended { cursor: default; overflow-y: auto; }
+.video-cover-title { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.6; }
+.video-cover-text { font-size: 1.2rem; opacity: .9; }
+.video-big-play {
+  width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
+  background: #FCD34D; color: #115E59; font-size: 2.6rem; padding-left: 8px; box-shadow: 0 6px 0 #B45309;
+}
+.video-done { font-size: 1.4rem; font-weight: 700; }
+.video-others p { margin: 4px 0 8px; opacity: .9; }
+.video-others-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.video-other { background: rgba(255, 255, 255, .15); border-radius: 999px; padding: 4px 14px; font-size: 1.2rem; color: #fff; }
+.video-progress { height: 8px; margin: 12px 4px 0; border-radius: 999px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.video-progress span { display: block; height: 100%; background: #FCD34D; transition: width .5s linear; }
+.video-controls { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 4px 4px; flex-wrap: wrap; }
+.video-btn {
+  min-width: 56px; height: 56px; padding: 0 14px; border: none; border-radius: 999px;
+  background: rgba(255, 255, 255, .14); color: #fff; font-size: 1.5rem; font-weight: 700;
+}
+.video-btn.main { min-width: 72px; height: 72px; background: #FCD34D; color: #115E59; font-size: 2rem; }
+.video-btn.repeat { font-size: 1.05rem; }
+.video-btn.repeat.on { background: #FDE68A; color: #115E59; }
+.video-btn:disabled { opacity: .4; }
+.video-time { color: rgba(255, 255, 255, .8); font-variant-numeric: tabular-nums; min-width: 96px; text-align: center; }

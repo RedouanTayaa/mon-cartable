@@ -223,5 +223,7 @@ export const url = {
     subject: (p: number, s: string) => `/profils/${p}/${s}`,
     activity: (p: number, s: string, a: string) => `/profils/${p}/${s}/${a}`,
     progress: (p: number) => `/profils/${p}/suivi`,
+    coran: (p: number) => `/profils/${p}/coran`,
+    sourate: (p: number, s: string) => `/profils/${p}/coran/${s}`,
     results: (p: number) => `/profils/${p}/resultats`,
 };
