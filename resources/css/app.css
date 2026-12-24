@@ -780,9 +780,6 @@ a { color: inherit; text-decoration: none; }
 /* ---------- Quiz « Quelle sourate ? » ---------- */
 .quiz-banner { --shade: #0B5C55; background: linear-gradient(120deg, #0F766E, #B45309); margin-bottom: 20px; }
 .excerpt { position: relative; display: flex; justify-content: center; }
-/* la vidéo existe mais est invisible (on n'entend que le son) */
-.excerpt-video { position: absolute; width: 220px; height: 220px; opacity: 0; pointer-events: none; overflow: hidden; }
-.excerpt-video iframe { width: 220px; height: 220px; border: 0; }
 .excerpt-btn {
   position: relative; z-index: 1; display: flex; align-items: center; gap: 12px;
   border: none; border-radius: 999px; padding: 16px 30px; font-size: 1.4rem; font-weight: 700;

@@ -26,7 +26,7 @@ export default function CoranIndex({ profile, listens }: Props) {
                 <span className="defi-icon">🎧</span>
                 <span className="defi-text">
                     <strong>Quelle sourate ?</strong>
-                    <small>Écoute un extrait et retrouve la sourate</small>
+                    <small>Écoute un verset et retrouve sa sourate</small>
                 </span>
                 <span className="defi-state">C’est parti !</span>
             </Link>

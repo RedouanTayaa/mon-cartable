@@ -82,6 +82,8 @@ Tout se trouve dans de simples listes en haut des fichiers `resources/js/content
 Chaque partie tire de nouvelles questions au hasard dans ces listes.
 - **Coran** (`coran.ts`) : la liste `SOURATES` (nom en arabe, identifiant de la vidéo YouTube).
   Le lecteur verrouillé (pas de clic vers YouTube, pas de vidéo suivante) est dans `resources/js/components/LockedVideo.tsx`.
+  Le quiz « Quelle sourate ? » fait écouter des versets (récitation de Mishary Al-Afasy, fichiers MP3 publics
+  d'everyayah.com, quran.com en secours) : il suffit d'indiquer le nombre de versets (`versets`) de chaque sourate.
 
 ## Défi du jour
 
