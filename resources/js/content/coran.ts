@@ -30,7 +30,8 @@ export const SOURATES: Sourate[] = [
     { id: 'kawthar', numero: 108, nom: 'سُورَةُ الْكَوْثَرِ', latin: 'Al-Kawthar', video: '-YUIJVfwUN0' },
     { id: 'quraych', numero: 106, nom: 'سُورَةُ قُرَيْشٍ', latin: 'Quraych', video: 'NpUIqwJuMKg' },
     { id: 'fil', numero: 105, nom: 'سُورَةُ الْفِيلِ', latin: 'Al-Fîl', video: 'qjXjNwgFohA' },
-    { id: 'asr', numero: 103, nom: 'سُورَةُ الْعَصْرِ', latin: 'Al-ʿAsr', video: '3Yxkk01x2Qc' },
+    // série « Dawood Teaches Me » : générique plus long → extrait du quiz à 5 minutes
+    { id: 'asr', numero: 103, nom: 'سُورَةُ الْعَصْرِ', latin: 'Al-ʿAsr', video: '3Yxkk01x2Qc', extrait: 300 },
     { id: 'tin', numero: 95, nom: 'سُورَةُ التِّينِ', latin: 'At-Tîn', video: 'M7dCUgrZRL4' },
 ];
 
