@@ -23,6 +23,8 @@ export const SOURATES: Sourate[] = [
     { id: 'ikhlas', numero: 112, nom: 'سُورَةُ الْإِخْلَاصِ', latin: 'Al-Ikhlâs', video: 'OquUdWeXbVc' },
     { id: 'kawthar', numero: 108, nom: 'سُورَةُ الْكَوْثَرِ', latin: 'Al-Kawthar', video: '-YUIJVfwUN0' },
     { id: 'quraych', numero: 106, nom: 'سُورَةُ قُرَيْشٍ', latin: 'Quraych', video: 'NpUIqwJuMKg' },
+    { id: 'fil', numero: 105, nom: 'سُورَةُ الْفِيلِ', latin: 'Al-Fîl', video: 'qjXjNwgFohA' },
+    { id: 'asr', numero: 103, nom: 'سُورَةُ الْعَصْرِ', latin: 'Al-ʿAsr', video: '3Yxkk01x2Qc' },
     { id: 'tin', numero: 95, nom: 'سُورَةُ التِّينِ', latin: 'At-Tîn', video: 'M7dCUgrZRL4' },
 ];
 
