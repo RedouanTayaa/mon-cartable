@@ -567,6 +567,153 @@ const lectureAr: Activity = {
     },
 };
 
+/* =========================================================================
+   LE TANWIN ET LA CHADDA
+   ========================================================================= */
+const TANWINS = [
+    { suite: '\u064C', nom: 'le tanwin damma ( ٌ )', son: 'oun' },
+    { suite: '\u064D', nom: 'le tanwin kasra ( ٍ )', son: 'in' },
+    { suite: '\u064Bا', nom: 'le tanwin fatha ( ً )', son: 'an' },
+];
+/** Mots avec une chadda ( ّ ) et la lettre qui la porte */
+const MOTS_CHADDA = [
+    { w: 'قِطٌّ', l: 'ط', e: '🐱' }, { w: 'تُفَّاحَةٌ', l: 'ف', e: '🍎' }, { w: 'سَيَّارَةٌ', l: 'ي', e: '🚗' },
+    { w: 'أُمٌّ', l: 'م', e: '👩' }, { w: 'جَدٌّ', l: 'د', e: '👴' }, { w: 'مِقَصٌّ', l: 'ص', e: '✂️' },
+    { w: 'سِنٌّ', l: 'ن', e: '🦷' }, { w: 'مُعَلِّمٌ', l: 'ل', e: '🧑‍🏫' }, { w: 'جَدَّةٌ', l: 'د', e: '👵' },
+    { w: 'كُرْسِيٌّ', l: 'ي', e: '🪑' },
+];
+
+function tanwinQ(id: string): Question | null {
+    const [kind, x] = id.split(' : ');
+    if (kind === 'tanwin') {
+        const L = LETTRES_SON.find((y) => y.l === x[0]);
+        const t = L && TANWINS.find((y) => L.l + y.suite === x);
+        if (!L || !t) return null;
+        return {
+            id, type: 'choice', prompt: { emoji: '👂' }, say: x,
+            choices: shuffle(TANWINS).map((y) => ({ label: L.l + y.suite })), answer: x,
+            choiceClass: 'letters', choiceLang: 'ar',
+            reveal: x, explain: `${x} se lit « ${L.t}${t.son} » : c’est ${t.nom}.`, afterSay: x,
+        };
+    }
+    if (kind === 'chadda') {
+        const m = MOTS_CHADDA.find((y) => y.w === x);
+        if (!m) return null;
+        const lettres = [...new Set(lettersOf(m.w).map((y) => y.letter))];
+        const set = new Set([m.l, ...sample(lettres.filter((y) => y !== m.l), 3)]);
+        while (set.size < 3) set.add(pick(LETTRES).l);
+        return {
+            id, type: 'choice',
+            prompt: { emoji: m.e, text: m.w }, // lecture : pas de voix avant
+            choices: shuffle([...set]).map((label) => ({ label })), answer: m.l,
+            choiceClass: 'letters', choiceLang: 'ar',
+            explain: `Dans ${m.w}, la lettre ${m.l} porte la chadda ( ّ ) : on la prononce deux fois.`, afterSay: m.w,
+        };
+    }
+    return null;
+}
+
+const tanwin: Activity = {
+    id: 'tanwin', icon: '〰️', title: 'Tanwin et chadda', native: 'التَّنْوِينُ وَالشَّدَّةُ',
+    instruction: {
+        text: 'اِسْتَمِعْ أَوِ اقْرَأْ، ثُمَّ اخْتَرِ الْجَوَابَ',
+        help: 'Tanwin : ٌ = oun, ٍ = in, ًا = an. Chadda ( ّ ) : la lettre se prononce deux fois.',
+    },
+    make: () => unique(8, (i) => (i < 5
+        ? tanwinQ(`tanwin : ${pick(LETTRES_SON).l + pick(TANWINS).suite}`)!
+        : tanwinQ(`chadda : ${pick(MOTS_CHADDA).w}`)!)),
+    makeFor: tanwinQ,
+};
+
+/* =========================================================================
+   L'ADJECTIF — قِطٌّ صَغِيرٌ / قِطَّةٌ صَغِيرَةٌ
+   ========================================================================= */
+const ADJECTIFS = [
+    { m: 'صَغِيرٌ', f: 'صَغِيرَةٌ', fr: 'petit', frF: 'petite' },
+    { m: 'كَبِيرٌ', f: 'كَبِيرَةٌ', fr: 'grand', frF: 'grande' },
+    { m: 'جَمِيلٌ', f: 'جَمِيلَةٌ', fr: 'beau', frF: 'belle' },
+];
+/** les noms qu'on peut décrire (pas « lait », « raisin »…) */
+const NON_DECRITS = ['حَلِيبٌ', 'عِنَبٌ', 'زَيْتُونٌ', 'خُبْزٌ', 'مَوْزٌ', 'نَارٌ', 'ذُرَةٌ'];
+const NOMS_ADJ = MOTS.filter((m) => m.g && !NON_DECRITS.includes(m.w));
+
+function adjectifQ(id: string): Question | null {
+    const [w, adj] = id.split(' + ');
+    const m = NOMS_ADJ.find((x) => x.w === w);
+    const a = ADJECTIFS.find((x) => x.m === adj);
+    if (!m || !a) return null;
+    const bonne = m.g === 'f' ? a.f : a.m;
+    const phrase = `${m.g === 'f' ? 'هٰذِهِ' : 'هٰذَا'} ${m.w} ${bonne}`;
+    return {
+        id, type: 'choice',
+        prompt: {
+            visual: (
+                <div className="hadha">
+                    <div className="prompt-emoji">{m.e}</div>
+                    <div className="hadha-line ar" dir="rtl">{m.w} <span className="hadha-blank">؟</span></div>
+                </div>
+            ),
+        },
+        choices: shuffle([a.m, a.f]).map((label) => ({ label })), answer: bonne, choiceClass: 'calendar', choiceLang: 'ar',
+        reveal: phrase,
+        explain: m.g === 'f'
+            ? `${m.w} est féminin : l’adjectif prend aussi un ة → ${a.f} (${a.frF}).`
+            : `${m.w} est masculin : l’adjectif reste masculin → ${a.m} (${a.fr}).`,
+        afterSay: phrase,
+    };
+}
+
+const adjectifs: Activity = {
+    id: 'adjectifs', icon: '🧩', title: 'L’adjectif', native: 'النَّعْتُ',
+    instruction: {
+        text: 'اِخْتَرِ الْكَلِمَةَ الْمُنَاسِبَةَ',
+        help: 'Un nom féminin (souvent avec ة) veut un adjectif féminin : قِطٌّ صَغِيرٌ, سَمَكَةٌ صَغِيرَةٌ.',
+    },
+    // moitié masculins, moitié féminins
+    make: () => shuffle([
+        ...sample(NOMS_ADJ.filter((m) => m.g === 'm'), 4),
+        ...sample(NOMS_ADJ.filter((m) => m.g === 'f'), 4),
+    ]).map((m) => adjectifQ(`${m.w} + ${pick(ADJECTIFS).m}`)!),
+    makeFor: adjectifQ,
+};
+
+/* =========================================================================
+   LES CONTRAIRES — كَبِيرٌ ↔ صَغِيرٌ
+   ========================================================================= */
+const CONTRAIRES: [{ w: string; e: string }, { w: string; e: string }][] = [
+    [{ w: 'كَبِيرٌ', e: '🐘' }, { w: 'صَغِيرٌ', e: '🐭' }],
+    [{ w: 'طَوِيلٌ', e: '🦒' }, { w: 'قَصِيرٌ', e: '🐧' }],
+    [{ w: 'حَارٌّ', e: '🔥' }, { w: 'بَارِدٌ', e: '❄️' }],
+    [{ w: 'سَعِيدٌ', e: '😄' }, { w: 'حَزِينٌ', e: '😢' }],
+    [{ w: 'سَرِيعٌ', e: '🐆' }, { w: 'بَطِيءٌ', e: '🐢' }],
+    [{ w: 'لَيْلٌ', e: '🌙' }, { w: 'نَهَارٌ', e: '☀️' }],
+    [{ w: 'مَفْتُوحٌ', e: '📖' }, { w: 'مُغْلَقٌ', e: '📕' }],
+    [{ w: 'فَوْقَ', e: '⬆️' }, { w: 'تَحْتَ', e: '⬇️' }],
+];
+const TOUS_CONTRAIRES = CONTRAIRES.flat();
+
+function contraireQ(w: string): Question | null {
+    const paire = CONTRAIRES.find((p) => p.some((x) => x.w === w));
+    if (!paire) return null;
+    const mot = paire.find((x) => x.w === w)!;
+    const contraire = paire.find((x) => x.w !== w)!;
+    const autres = sample(TOUS_CONTRAIRES.filter((x) => !paire.includes(x)), 2);
+    return {
+        id: w, type: 'choice',
+        prompt: { emoji: mot.e, text: mot.w }, // lecture : pas de voix avant
+        choices: shuffle([contraire, ...autres]).map((x) => ({ label: x.w })), answer: contraire.w,
+        choiceClass: 'calendar', choiceLang: 'ar',
+        reveal: `${mot.w} ↔ ${contraire.w}`, afterSay: `${mot.w}، ${contraire.w}`,
+    };
+}
+
+const contraires: Activity = {
+    id: 'contraires', icon: '↔️', title: 'Les contraires', native: 'الْأَضْدَادُ',
+    instruction: { text: 'اِخْتَرْ عَكْسَ الْكَلِمَةِ', help: 'Choisis le contraire du mot : grand ↔ petit, chaud ↔ froid…' },
+    make: () => sample(TOUS_CONTRAIRES, 8).map((x) => contraireQ(x.w)!),
+    makeFor: contraireQ,
+};
+
 /* ---------- الْأَيَّامُ وَالشُّهُورُ — jours, mois, hier / aujourd'hui / demain ---------- */
 // Noms écrits « à la pause » (sans voyelle de cas à la fin) pour pouvoir les placer dans toutes les phrases.
 // Mois : noms en usage au Maroc.
@@ -602,5 +749,5 @@ const taqwim = calendarActivities({
 
 export const arabe: Subject = {
     id: 'arabe', name: 'Arabe', native: 'الْعَرَبِيَّةُ', icon: '📗', color: '#16A34A', lang: 'ar-SA',
-    activities: [lettres, formes, voyelles, consignes, vocabulaire, ...themesAr, hadha, syllabes, dictee, lectureAr, nombres, ...taqwim],
+    activities: [lettres, formes, voyelles, tanwin, consignes, vocabulaire, ...themesAr, hadha, adjectifs, contraires, syllabes, dictee, lectureAr, nombres, ...taqwim],
 };

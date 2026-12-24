@@ -125,3 +125,12 @@ export interface Profile {
 
 /** Meilleures étoiles : { 'arabe/lettres': 3 } */
 export type BestStars = Record<string, number>;
+
+/** Chiffres calculés par le serveur pour les badges (app/Support/ProfileStats.php) */
+export interface ProfileStats {
+    plays: number;
+    activeDays: number;
+    defiStreak: number;
+    defiBestStreak: number;
+    coranHeard: string[];
+}

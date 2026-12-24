@@ -89,6 +89,13 @@ Bouton ⭐ sur l'accueil : 8 questions, 2 par matière, tirées de tous les exer
 Il ramène en priorité ce qui est « à revoir » dans **toutes** les matières.
 L'accueil affiche « ✅ Fait aujourd'hui » une fois le défi terminé. Code : `resources/js/content/index.ts` (`DEFI`).
 
+## Badges et série de jours
+
+Bouton 🏅 sur l'accueil : 16 badges à collectionner (exercices faits, 3 étoiles, défis plusieurs jours
+de suite, sourates écoutées…). La liste est dans `resources/js/lib/badges.ts`, les chiffres sont
+calculés par `app/Support/ProfileStats.php`. La série de défis du jour (« 🔥 3 jours de suite »)
+s'affiche sur l'accueil.
+
 ## Révisions automatiques
 
 Chaque réponse est enregistrée. Un élément raté (une lettre, une syllabe, un calcul…)

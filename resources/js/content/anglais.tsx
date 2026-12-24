@@ -49,6 +49,17 @@ const THEMES: { id: string; icon: string; title: string; subtitle: string; words
         words: [['sunny', '☀️'], ['rainy', '🌧️'], ['cloudy', '☁️'], ['snowy', '❄️'], ['windy', '🌬️'], ['stormy', '⛈️']],
     },
     {
+        id: 'feelings', icon: '😄', title: 'Feelings', subtitle: 'Les émotions',
+        words: [['happy', '😄'], ['sad', '😢'], ['angry', '😠'], ['tired', '😴'], ['scared', '😨'],
+            ['surprised', '😲'], ['sick', '🤒']],
+    },
+    {
+        id: 'actions', icon: '🏃', title: 'I can…', subtitle: 'Les actions',
+        words: [['I can run.', '🏃'], ['I can jump.', '🤸'], ['I can swim.', '🏊'], ['I can sing.', '🎤'],
+            ['I can dance.', '💃'], ['I can read.', '📖'], ['I can climb.', '🧗'], ['I can ride a bike.', '🚴'],
+            ['I can eat.', '🍽️'], ['I can sleep.', '🛌']],
+    },
+    {
         id: 'classroom', icon: '🧑‍🏫', title: 'Classroom English', subtitle: 'Les consignes en classe',
         words: [['stand up', '🧍'], ['sit down', '🪑'], ['open your book', '📖'], ['close your book', '📕'],
             ['listen', '👂'], ['be quiet', '🤫'], ['raise your hand', '🙋'], ['look', '👀'],
@@ -258,6 +269,39 @@ const dialogues: Activity = {
     makeFor: dialogueQ,
 };
 
+/* =========================================================================
+   FOOD I LIKE — « I like apples » / « I don't like apples »
+   ========================================================================= */
+const FOODS: [string, string][] = [
+    ['apples', '🍎'], ['bananas', '🍌'], ['carrots', '🥕'], ['grapes', '🍇'], ['strawberries', '🍓'],
+    ['cake', '🎂'], ['milk', '🥛'], ['eggs', '🥚'], ['fish', '🐟'], ['ice cream', '🍦'],
+];
+const likeLabel = (pic: string, like: boolean) => `${pic}${like ? '👍' : '👎'}`;
+
+function likeQ(id: string): Question | null {
+    const [kind, food] = id.split(' : ');
+    const found = FOODS.find(([f]) => f === food);
+    if (!found || (kind !== 'like' && kind !== 'dislike')) return null;
+    const like = kind === 'like';
+    const phrase = like ? `I like ${food}.` : `I don’t like ${food}.`;
+    const autre = pick(FOODS.filter(([f]) => f !== food));
+    // pièges : le même aliment avec l'autre avis, et un autre aliment avec le même avis
+    const choix = [likeLabel(found[1], like), likeLabel(found[1], !like), likeLabel(autre[1], like)];
+    return {
+        id, type: 'choice',
+        prompt: { emoji: '👂' }, say: phrase,
+        choices: shuffle(choix).map((label) => ({ label })), answer: choix[0], choiceClass: 'emojis',
+        reveal: phrase, explain: like ? 'I like = j’aime 👍' : 'I don’t like = je n’aime pas 👎', afterSay: phrase,
+    };
+}
+
+const foodLike: Activity = {
+    id: 'food-like', icon: '👍', title: 'Food I like', subtitle: 'J’aime / je n’aime pas',
+    instruction: { text: 'Listen and choose the right picture.', help: '👍 I like = j’aime. 👎 I don’t like = je n’aime pas.' },
+    make: () => sample(FOODS, 8).map(([f], i) => likeQ(`${i % 2 === 0 ? 'like' : 'dislike'} : ${f}`)!),
+    makeFor: likeQ,
+};
+
 /* ---------- Days, months, yesterday / today / tomorrow ---------- */
 const calendar = calendarActivities({
     days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
@@ -291,5 +335,5 @@ const calendar = calendarActivities({
 
 export const anglais: Subject = {
     id: 'anglais', name: 'Anglais', native: 'English', icon: '📕', color: '#E11D48', lang: 'en-GB',
-    activities: [...THEMES.map(vocabActivity), colourObject, where, dialogues, sentences, ...calendar],
+    activities: [...THEMES.map(vocabActivity), colourObject, where, dialogues, foodLike, sentences, ...calendar],
 };

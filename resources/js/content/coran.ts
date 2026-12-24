@@ -14,7 +14,13 @@ export interface Sourate {
     latin: string;
     /** identifiant de la vidéo YouTube */
     video: string;
+    /** quiz « Quelle sourate ? » : à quelle seconde commence l'extrait (par défaut 40 s, après le générique) */
+    extrait?: number;
 }
+
+/** Durée de l'extrait du quiz, en secondes */
+export const EXTRAIT_SECONDES = 12;
+export const EXTRAIT_DEBUT = 40;
 
 export const SOURATES: Sourate[] = [
     { id: 'fatiha', numero: 1, nom: 'سُورَةُ الْفَاتِحَةِ', latin: 'Al-Fâtiha', video: 'Uufkkk6D2lk' },

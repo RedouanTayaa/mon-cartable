@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Profile;
+use App\Support\ProfileStats;
 use App\Support\ReviewQueue;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
@@ -25,6 +26,16 @@ class LearnController extends Controller
                 ->where('subject', self::DEFI)
                 ->whereDate('created_at', today())
                 ->exists(),
+            'stats' => ProfileStats::for($profile),
+        ]);
+    }
+
+    /** Les badges de l'enfant */
+    public function badges(Profile $profile): Response
+    {
+        return Inertia::render('Badges', [
+            ...$this->props($profile),
+            'stats' => ProfileStats::for($profile),
         ]);
     }
 
@@ -40,6 +51,10 @@ class LearnController extends Controller
     /** Coran : écouter une sourate */
     public function sourate(Profile $profile, string $sourate): Response
     {
+        if ($sourate === 'quiz') {
+            return $this->activity($profile, 'coran', 'quiz');
+        }
+
         return Inertia::render('Coran/Player', [
             ...$this->props($profile),
             'sourateId' => $sourate,

@@ -4,9 +4,18 @@ import type { CSSProperties } from 'react';
 import { DEFI, SUBJECTS } from '@/content';
 import { CORAN } from '@/content/coran';
 import { dirOf, langClass, url } from '@/lib/core';
-import type { BestStars, Profile } from '@/lib/types';
+import { earnedBadges } from '@/lib/badges';
+import type { BestStars, Profile, ProfileStats } from '@/lib/types';
 
-export default function Home({ profile, best, defiToday }: { profile: Profile; best: BestStars; defiToday: boolean }) {
+interface Props {
+    profile: Profile;
+    best: BestStars;
+    defiToday: boolean;
+    stats: ProfileStats;
+}
+
+export default function Home({ profile, best, defiToday, stats }: Props) {
+    const badges = earnedBadges(stats, best).filter((b) => b.earned).length;
     const total = Object.values(best).reduce((a, b) => a + b, 0);
     const starsOf = (subjectId: string) =>
         Object.entries(best).filter(([k]) => k.startsWith(subjectId + '/')).reduce((a, [, v]) => a + v, 0);
@@ -22,6 +31,7 @@ export default function Home({ profile, best, defiToday }: { profile: Profile; b
                 </h1>
                 <div className="header-actions">
                     <div className="star-pill" aria-label="Étoiles gagnées"><span className="s">★</span> {total}</div>
+                    <Link className="badge-pill" href={url.badges(profile.id)} aria-label="Mes badges" title="Mes badges">🏅 {badges}</Link>
                     <Link className="btn-round" href={url.progress(profile.id)} aria-label="Suivi des résultats" title="Suivi des résultats">📈</Link>
                     <Link className="btn-round" href={url.profiles()} aria-label="Changer de joueur" title="Changer de joueur">👥</Link>
                 </div>
@@ -32,6 +42,7 @@ export default function Home({ profile, best, defiToday }: { profile: Profile; b
                     <strong>Le défi du jour</strong>
                     <small>2 questions de chaque matière, et ce que tu dois revoir</small>
                 </span>
+                {stats.defiStreak > 0 && <span className="defi-state">🔥 {stats.defiStreak} jour{stats.defiStreak > 1 ? 's' : ''} de suite</span>}
                 <span className="defi-state">{defiToday ? '✅ Fait aujourd’hui' : 'C’est parti !'}</span>
             </Link>
             <div className="subject-grid">

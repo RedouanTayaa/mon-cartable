@@ -55,7 +55,11 @@ export default function Play({ profile, subjectId, activityId, review }: Props) 
                 key={`${subject.id}/${activity.id}`}
                 subject={subject}
                 activity={activity}
-                backHref={subject.id === DEFI.id ? url.home(profile.id) : url.subject(profile.id, subject.id)}
+                backHref={
+                    subject.id === DEFI.id ? url.home(profile.id)
+                        : subject.id === 'coran' ? url.coran(profile.id)
+                            : url.subject(profile.id, subject.id)
+                }
                 review={review}
                 saveState={saveState}
                 onFinish={save}

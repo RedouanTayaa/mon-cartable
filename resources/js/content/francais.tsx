@@ -494,6 +494,240 @@ const rimes: Activity = {
     },
 };
 
+/* =========================================================================
+   LES ÉCRITURES — majuscule, minuscule, cursive
+   ========================================================================= */
+const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('');
+/** Lettres qui se ressemblent : de bons pièges */
+const LETTRES_PROCHES = [['b', 'd', 'p', 'q'], ['m', 'n', 'u', 'r'], ['i', 'l', 'j', 't'], ['a', 'o', 'e', 'c'],
+    ['f', 't', 'l'], ['v', 'w', 'y'], ['h', 'k', 'n'], ['g', 'q', 'y'], ['s', 'z', 'x']];
+
+function lettresPieges(l: string): string[] {
+    const proches = (LETTRES_PROCHES.find((g) => g.includes(l)) ?? []).filter((x) => x !== l);
+    const set = new Set([l, ...sample(proches, 2)]);
+    while (set.size < 4) set.add(pick(ALPHABET));
+    return shuffle([...set]);
+}
+const Cursive = ({ children }: { children: string }) => <span className="cursive">{children}</span>;
+
+function ecritureQ(id: string): Question | null {
+    const [kind, x] = id.split(' : ');
+    if (kind === 'majuscule' && ALPHABET.includes(x)) {
+        return {
+            id, type: 'choice',
+            prompt: { visual: <div className="big-letter">{x.toUpperCase()}</div> },
+            choices: lettresPieges(x).map((l) => ({ label: l })), answer: x, choiceClass: 'letters',
+            reveal: `${x.toUpperCase()} → ${x}`, afterSay: x,
+        };
+    }
+    if (kind === 'cursive' && ALPHABET.includes(x)) {
+        return {
+            id, type: 'choice',
+            prompt: { visual: <div className="big-letter">{x}</div> },
+            choices: lettresPieges(x).map((l) => ({ label: <Cursive>{l}</Cursive>, value: l })), answer: x, choiceClass: 'letters',
+            reveal: `${x} → en cursive`, afterSay: x,
+        };
+    }
+    if (kind === 'mot') {
+        const m = MOTS.find((w) => w.syl.join('') === x);
+        if (!m) return null;
+        return {
+            id, type: 'choice',
+            // le mot écrit en cursive, comme au tableau : l'enfant le lit seul
+            prompt: { visual: <div className="cursive-word"><Cursive>{x}</Cursive></div> },
+            choices: shuffle([m, ...sample(MOTS.filter((w) => w !== m), 3)]).map((w) => ({ label: w.e, value: w.syl.join('') })),
+            answer: x, choiceClass: 'emojis', reveal: x, afterSay: x,
+        };
+    }
+    return null;
+}
+
+const ecritures: Activity = {
+    id: 'ecritures', icon: '✒️', title: 'Les écritures', subtitle: 'A, a et l’écriture attachée',
+    instruction: {
+        text: 'Trouve la même lettre, ou lis le mot écrit en attaché.',
+        help: 'Majuscule (A), minuscule (a) et cursive, l’écriture attachée du cahier.',
+    },
+    make: () => unique(8, (i) => {
+        if (i < 3) return ecritureQ(`majuscule : ${pick(ALPHABET)}`)!;
+        if (i < 6) return ecritureQ(`cursive : ${pick(ALPHABET)}`)!;
+        return ecritureQ(`mot : ${pick(MOTS).syl.join('')}`)!;
+    }),
+    makeFor: ecritureQ,
+};
+
+/* =========================================================================
+   LES SYLLABES DIFFICILES — bra, cli, tro…
+   ========================================================================= */
+const GROUPES = ['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'pl', 'pr', 'tr', 'vr'];
+const VOY_GROUPES = ['a', 'i', 'o', 'u'];
+/** Mots qui contiennent ces syllabes, découpés comme en classe */
+const MOTS_DIFFICILES = [
+    { syl: ['cra', 'be'], e: '🦀' }, { syl: ['ti', 'gre'], e: '🐯' }, { syl: ['li', 'vre'], e: '📖' },
+    { syl: ['zè', 'bre'], e: '🦓' }, { syl: ['glo', 'be'], e: '🌍' }, { syl: ['plu', 'me'], e: '🪶' },
+    { syl: ['cro', 'co', 'di', 'le'], e: '🐊' }, { syl: ['bro', 'sse'], e: '🪥' }, { syl: ['clé'], e: '🔑' },
+    { syl: ['frai', 'se'], e: '🍓' }, { syl: ['dra', 'gon'], e: '🐉' }, { syl: ['fleur'], e: '🌸' },
+];
+
+function difficileQ(id: string): Question | null {
+    const [kind, x] = id.split(' : ');
+    if (kind === 'son') {
+        const g = x.slice(0, 2);
+        const v = x.slice(2);
+        if (!GROUPES.includes(g) || !VOY_GROUPES.includes(v)) return null;
+        // pièges : la voyelle au milieu (bar), l ↔ r (bla), une autre consonne (dra)
+        const autre = pick(GROUPES.filter((y) => y[1] === g[1] && y !== g));
+        const set = new Set([x, g[0] + v + g[1], g[0] + (g[1] === 'l' ? 'r' : 'l') + v, autre + v]);
+        return {
+            id, type: 'choice', prompt: { emoji: '👂' }, say: x,
+            choices: shuffle([...set]).map((label) => ({ label })), answer: x, choiceClass: 'syllables',
+            reveal: x, explain: `« ${x} » : on entend ${g[0]} et ${g[1]} collés, puis ${v}.`, afterSay: x,
+        };
+    }
+    if (kind === 'mot') {
+        const m = MOTS_DIFFICILES.find((w) => w.syl.join('') === x);
+        if (!m) return null;
+        return {
+            id, type: 'choice',
+            prompt: { visual: <div className="syl-word">{m.syl.map((y, i) => <span key={i} className={`s${i % 2}`}>{y}</span>)}</div> },
+            choices: shuffle([m, ...sample(MOTS_DIFFICILES.filter((w) => w !== m), 3)]).map((w) => ({ label: w.e, value: w.syl.join('') })),
+            answer: x, choiceClass: 'emojis', afterSay: x,
+        };
+    }
+    return null;
+}
+
+const difficiles: Activity = {
+    id: 'syllabes-difficiles', icon: '🧱', title: 'Syllabes difficiles', subtitle: 'bra, cli, tro…',
+    instruction: { text: 'Écoute ou lis bien : deux consonnes se suivent !', help: 'Écoute la syllabe et touche-la, ou lis le mot et touche l’image.' },
+    make: () => unique(8, (i) => (i < 5
+        ? difficileQ(`son : ${pick(GROUPES)}${pick(VOY_GROUPES)}`)!
+        : difficileQ(`mot : ${pick(MOTS_DIFFICILES).syl.join('')}`)!)),
+    makeFor: difficileQ,
+};
+
+/* =========================================================================
+   PETITES HISTOIRES — lire un court texte et répondre
+   ========================================================================= */
+const HISTOIRES: { titre: string; texte: string; questions: { q: string; bonne: string; autres: string[] }[] }[] = [
+    {
+        titre: 'Mimi',
+        texte: 'Léo a un chat. Le chat s’appelle Mimi. Mimi est noire. Elle dort sur le lit.',
+        questions: [
+            { q: 'Comment s’appelle le chat ?', bonne: 'Mimi', autres: ['Léo', 'Lili'] },
+            { q: 'De quelle couleur est Mimi ?', bonne: 'noire', autres: ['blanche', 'rousse'] },
+            { q: 'Où dort Mimi ?', bonne: 'sur le lit', autres: ['sous la table', 'dans le jardin'] },
+        ],
+    },
+    {
+        titre: 'À l’école',
+        texte: 'Ce matin, Sami va à l’école. Il prend son cartable. Il marche avec sa maman. Il fait beau.',
+        questions: [
+            { q: 'Où va Sami ?', bonne: 'à l’école', autres: ['au parc', 'à la plage'] },
+            { q: 'Avec qui marche Sami ?', bonne: 'avec sa maman', autres: ['avec son papa', 'avec sa sœur'] },
+            { q: 'Quel temps fait-il ?', bonne: 'Il fait beau.', autres: ['Il pleut.', 'Il neige.'] },
+        ],
+    },
+    {
+        titre: 'Le goûter',
+        texte: 'Lina mange une pomme rouge. Puis elle boit du lait. Elle n’a plus faim.',
+        questions: [
+            { q: 'Que mange Lina ?', bonne: 'une pomme', autres: ['une banane', 'un gâteau'] },
+            { q: 'Que boit Lina ?', bonne: 'du lait', autres: ['du jus', 'de l’eau'] },
+        ],
+    },
+    {
+        titre: 'Le petit lapin',
+        texte: 'Le petit lapin cherche une carotte. Il la trouve dans le jardin. Il est content.',
+        questions: [
+            { q: 'Que cherche le lapin ?', bonne: 'une carotte', autres: ['une pomme', 'un os'] },
+            { q: 'Où trouve-t-il la carotte ?', bonne: 'dans le jardin', autres: ['dans la cuisine', 'dans la forêt'] },
+            { q: 'Comment est le lapin ?', bonne: 'content', autres: ['triste', 'fâché'] },
+        ],
+    },
+    {
+        titre: 'À la plage',
+        texte: 'Papa et Adam vont à la plage. Adam fait un château de sable. Papa nage dans la mer.',
+        questions: [
+            { q: 'Où vont Papa et Adam ?', bonne: 'à la plage', autres: ['à la montagne', 'au marché'] },
+            { q: 'Que fait Adam ?', bonne: 'un château de sable', autres: ['un gâteau', 'un dessin'] },
+            { q: 'Qui nage dans la mer ?', bonne: 'Papa', autres: ['Adam', 'Maman'] },
+        ],
+    },
+    {
+        titre: 'L’anniversaire',
+        texte: 'C’est l’anniversaire de Nour. Elle a sept ans. Il y a un gros gâteau avec des bougies.',
+        questions: [
+            { q: 'Quel âge a Nour ?', bonne: 'sept ans', autres: ['six ans', 'huit ans'] },
+            { q: 'Qu’y a-t-il sur le gâteau ?', bonne: 'des bougies', autres: ['des fraises', 'des fleurs'] },
+        ],
+    },
+];
+
+function histoireQ(h: number, n: number): Question | null {
+    const histoire = HISTOIRES[h];
+    const q = histoire?.questions[n];
+    if (!q) return null;
+    return {
+        id: `${histoire.titre} : ${n + 1}`, type: 'choice',
+        // c'est un exercice de lecture : rien n'est lu à voix haute avant la réponse
+        prompt: {
+            visual: (
+                <div className="histoire">
+                    <p className="histoire-texte">{histoire.texte}</p>
+                    <p className="histoire-question">{q.q}</p>
+                </div>
+            ),
+        },
+        choices: shuffle([q.bonne, ...q.autres]).map((label) => ({ label })), answer: q.bonne, choiceClass: 'sentences',
+        afterSay: `${q.q} ${q.bonne}`,
+    };
+}
+
+const histoires: Activity = {
+    id: 'histoires', icon: '📚', title: 'Petites histoires', subtitle: 'Lire et comprendre',
+    instruction: { text: 'Lis la petite histoire, puis réponds à la question.', help: 'Tu peux relire l’histoire autant de fois que tu veux.' },
+    // 3 histoires, avec toutes leurs questions, dans l'ordre
+    make: () => sample(HISTOIRES.map((_, i) => i), 3).flatMap((h) => HISTOIRES[h].questions.map((_, n) => histoireQ(h, n)!)),
+    makeFor: (id) => {
+        const [titre, n] = id.split(' : ');
+        const h = HISTOIRES.findIndex((x) => x.titre === titre);
+        return h >= 0 ? histoireQ(h, Number(n) - 1) : null;
+    },
+};
+
+/* =========================================================================
+   DICTÉE DE PHRASES — écrire une petite phrase au clavier
+   ========================================================================= */
+const PHRASES_DICTEE = [
+    { t: 'Le chat dort.', e: '🐱💤' }, { t: 'Papa a un vélo.', e: '👨🚲' }, { t: 'Je mange une pomme.', e: '🍎' },
+    { t: 'Lina lit un livre.', e: '👧📖' }, { t: 'Il fait beau.', e: '☀️' }, { t: 'Le bébé dort.', e: '👶💤' },
+    { t: 'Sami a une moto.', e: '🏍️' }, { t: 'La lune brille.', e: '🌙' }, { t: 'Le chien court.', e: '🐕💨' },
+    { t: 'Maman a un sac.', e: '👩👜' },
+];
+
+function dicteePhraseQ(p: (typeof PHRASES_DICTEE)[number]): Question {
+    return {
+        id: p.t, type: 'write',
+        prompt: { emoji: p.e }, say: p.t,
+        answer: p.t, reveal: p.t, afterSay: p.t,
+        explain: 'Une phrase commence par une majuscule et finit par un point.',
+    };
+}
+
+const dicteePhrases: Activity = {
+    id: 'dictee-phrases', icon: '📝', title: 'Dictée de phrases', subtitle: 'Écrire une phrase au clavier',
+    instruction: {
+        text: 'Écoute la phrase et écris-la au clavier.',
+        help: 'La touche ⇧ (majuscule) sert à écrire la majuscule. Le bouton 🔊 répète la phrase.',
+    },
+    make: () => sample(PHRASES_DICTEE, 5).map(dicteePhraseQ),
+    makeFor: (id) => {
+        const p = PHRASES_DICTEE.find((x) => x.t === id);
+        return p ? dicteePhraseQ(p) : null;
+    },
+};
+
 /* ---------- Jours, mois, hier / aujourd'hui / demain ---------- */
 const calendrier = calendarActivities({
     days: ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'],
@@ -524,5 +758,5 @@ const calendrier = calendarActivities({
 
 export const francais: Subject = {
     id: 'francais', name: 'Français', icon: '📘', color: '#3B82F6', lang: 'fr-FR',
-    activities: [fusion, syllabes, sons, miroirs, lireMots, comprendre, dictee, rimes, determinants, phrase, rangeMots, ...calendrier],
+    activities: [fusion, syllabes, sons, miroirs, difficiles, ecritures, lireMots, comprendre, histoires, dictee, dicteePhrases, rimes, determinants, phrase, rangeMots, ...calendrier],
 };

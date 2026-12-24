@@ -1,6 +1,8 @@
 /* MATHÉMATIQUES — calcul, nombres, problèmes et monnaie. */
+import Clock from '@/components/Clock';
 import { MoneyRow } from '@/components/Money';
-import { pick, plural, rand, shuffle, unique } from '@/lib/core';
+import Shape, { SHAPES, type ShapeName } from '@/components/Shape';
+import { pick, plural, rand, sample, shuffle, unique } from '@/lib/core';
 import type { Activity, Question, Subject } from '@/lib/types';
 
 const OBJETS = ['🍎', '⭐', '🐟', '🍓', '⚽', '🐞', '🌸', '🚗'];
@@ -503,7 +505,243 @@ const monnaiePayer: Activity = {
     },
 };
 
+/* =========================================================================
+   L'HEURE — heures pleines et demies
+   ========================================================================= */
+const heureTexte = (h: number, m: number) => (m === 30 ? `${h} h 30` : `${h} h`);
+const heureDite = (h: number, m: number) =>
+    `${h} heure${h > 1 ? 's' : ''}${m === 30 ? ' et demie' : ''}`;
+
+function heureQ(h: number, m: number): Question | null {
+    if (h < 1 || h > 12 || (m !== 0 && m !== 30)) return null;
+    const juste = heureTexte(h, m);
+    const suivante = (h % 12) + 1;
+    const precedente = ((h + 10) % 12) + 1;
+    // pièges : l'heure d'à côté, l'autre moitié, et confondre les deux aiguilles
+    const pieges = m === 0
+        ? [heureTexte(suivante, 0), heureTexte(precedente, 0), heureTexte(h, 30), heureTexte(12, 0)]
+        : [heureTexte(suivante, 30), heureTexte(h, 0), heureTexte(suivante, 0), heureTexte(6, 0)];
+    const set = new Set([juste]);
+    for (const x of shuffle(pieges)) if (set.size < 4) set.add(x);
+    return {
+        id: `${h}:${m}`, type: 'choice',
+        prompt: { visual: <Clock h={h} m={m} /> },
+        choices: shuffle([...set]).map((label) => ({ label })), answer: juste, choiceClass: 'calendar',
+        reveal: `Il est ${heureDite(h, m)}.`,
+        explain: m === 0
+            ? `La grande aiguille (bleue) est sur le 12 : c'est une heure pile. La petite (rouge) montre le ${h}.`
+            : `La grande aiguille (bleue) est sur le 6 : c'est « et demie ». La petite (rouge) est entre le ${h} et le ${suivante}.`,
+        afterSay: `Il est ${heureDite(h, m)}.`,
+    };
+}
+
+const heure: Activity = {
+    id: 'heure', icon: '🕐', title: 'L’heure', subtitle: 'Heures pleines et demies',
+    instruction: {
+        text: 'Quelle heure est-il ? Regarde bien les deux aiguilles.',
+        help: 'Petite aiguille rouge = les heures. Grande aiguille bleue = les minutes.',
+    },
+    // d'abord des heures pleines, puis des demies
+    make: () => unique(8, (i) => heureQ(rand(1, 12), i < 5 ? 0 : 30)!),
+    makeFor: (id) => {
+        const [h, m] = id.split(':').map(Number);
+        return heureQ(h, m);
+    },
+};
+
+/* =========================================================================
+   COMPARER — <, > ou =
+   ========================================================================= */
+function comparerQ(a: number, b: number): Question {
+    const signe = a < b ? '<' : a > b ? '>' : '=';
+    const mot = a < b ? 'plus petit que' : a > b ? 'plus grand que' : 'égal à';
+    return {
+        id: `${a}?${b}`, type: 'choice',
+        prompt: {
+            visual: (
+                <div className="compare">
+                    <span className="num">{a}</span>
+                    <span className="decompose-hole">?</span>
+                    <span className="num">{b}</span>
+                </div>
+            ),
+        },
+        choices: ['<', '>', '='].map((label) => ({ label })), answer: signe, choiceClass: 'numbers',
+        reveal: `${a} ${signe} ${b}`,
+        explain: signe === '='
+            ? `Les deux nombres sont pareils : ${a} = ${b}.`
+            : `${a} est ${mot} ${b}. La pointe du signe montre le plus petit nombre.`,
+        afterSay: `${a} est ${mot} ${b}.`,
+    };
+}
+
+const comparer: Activity = {
+    id: 'comparer', icon: '⚖️', title: 'Comparer', subtitle: '<, > ou =',
+    instruction: {
+        text: 'Quel signe faut-il mettre entre les deux nombres ?',
+        help: '< veut dire « plus petit que », > veut dire « plus grand que », = veut dire « égal ».',
+    },
+    make: () => unique(8, (i) => {
+        const max = i < 4 ? 20 : 99;
+        const a = rand(0, max);
+        // une fois sur six, les deux nombres sont égaux ; sinon souvent des nombres proches (34 et 43…)
+        if (Math.random() < 1 / 6) return comparerQ(a, a);
+        const inverse = a >= 10 ? Number(String(a).split('').reverse().join('')) : -1;
+        const b = inverse !== a && inverse >= 0 && inverse <= max && Math.random() < 0.4 ? inverse : rand(0, max);
+        return comparerQ(a, b);
+    }),
+    makeFor: (id) => {
+        const m = /^(\d+)\?(\d+)$/.exec(id);
+        return m ? comparerQ(+m[1], +m[2]) : null;
+    },
+};
+
+/* =========================================================================
+   LES SUITES — compléter 2, 4, 6, ?
+   ========================================================================= */
+function suiteQ(start: number, step: number, missing: number): Question | null {
+    const list = Array.from({ length: 5 }, (_, i) => start + i * step);
+    if (missing < 0 || missing > 4 || list.some((x) => x < 0 || x > 100)) return null;
+    const answer = list[missing];
+    return {
+        id: `${start},${step},${missing}`, type: 'choice',
+        prompt: {
+            visual: (
+                <div className="suite">
+                    {list.map((x, i) => (i === missing
+                        ? <span key={i} className="decompose-hole">?</span>
+                        : <span key={i} className="suite-num">{x}</span>))}
+                </div>
+            ),
+        },
+        choices: numberChoices(answer, 100), answer, choiceClass: 'numbers',
+        reveal: list.join(', '),
+        explain: step > 0 ? `On ajoute ${step} à chaque fois.` : `On enlève ${-step} à chaque fois.`,
+        afterSay: list.join(', '),
+    };
+}
+
+const suites: Activity = {
+    id: 'suites', icon: '🔢', title: 'Les suites', subtitle: '2, 4, 6, ?',
+    instruction: { text: 'Trouve le nombre qui manque dans la suite.', help: 'Regarde de combien on avance à chaque fois.' },
+    make: () => unique(8, (i) => {
+        // d'abord de 1 en 1 ou de 2 en 2, puis de 5 en 5 / 10 en 10, puis à l'envers
+        const step = i < 3 ? pick([1, 2]) : i < 6 ? pick([2, 5, 10]) : pick([-1, -2, -10]);
+        const span = 4 * Math.abs(step); // écart entre le premier et le dernier nombre
+        const start = step > 0 ? rand(0, Math.min(50, 100 - span)) : rand(span, Math.min(100, span + 50));
+        return suiteQ(start, step, rand(1, 4))!;
+    }),
+    makeFor: (id) => {
+        const [a, b, c] = id.split(',').map(Number);
+        return suiteQ(a, b, c);
+    },
+};
+
+/* =========================================================================
+   FORMES ET POSITIONS — rond, carré, triangle, rectangle ; gauche / droite
+   ========================================================================= */
+const COULEURS_FORMES = ['#3B82F6', '#EF4444', '#22C55E', '#F59E0B', '#A855F7'];
+
+function formeQ(name: ShapeName): Question {
+    return {
+        id: `forme : ${name}`, type: 'choice',
+        prompt: { emoji: '👆' }, say: `Touche le ${name}.`,
+        choices: shuffle(SHAPES).map((x) => ({ label: <Shape name={x} color={pick(COULEURS_FORMES)} />, value: x })),
+        answer: name, choiceClass: 'emojis',
+        reveal: `le ${name}`,
+        explain: {
+            rond: 'Le rond n’a pas de coin.',
+            carré: 'Le carré a 4 côtés tous pareils.',
+            triangle: 'Le triangle a 3 côtés et 3 coins.',
+            rectangle: 'Le rectangle a 4 côtés : 2 longs et 2 courts.',
+        }[name],
+        afterSay: `C'est le ${name}.`,
+    };
+}
+
+const RANGEES = [
+    { e: ['🐱', '🐶', '🐰'], n: ['le chat', 'le chien', 'le lapin'] },
+    { e: ['🍎', '🍌', '🍓'], n: ['la pomme', 'la banane', 'la fraise'] },
+    { e: ['🚗', '🚲', '🚌'], n: ['la voiture', 'le vélo', 'le bus'] },
+    { e: ['⚽', '🧸', '🎈'], n: ['le ballon', 'l’ours en peluche', 'le ballon de fête'] },
+];
+
+function positionQ(row: number, cote: 'gauche' | 'droite'): Question | null {
+    const r = RANGEES[row];
+    if (!r) return null;
+    const answer = cote === 'gauche' ? 0 : 2;
+    const question = `Qui est à ${cote} de ${r.n[1]} ?`;
+    return {
+        id: `position : ${row} ${cote}`, type: 'choice',
+        prompt: { visual: <div className="rangee">{r.e.map((e, i) => <span key={i}>{e}</span>)}</div>, text: question },
+        say: question,
+        choices: r.e.map((label, i) => ({ label, value: i })), answer, choiceClass: 'emojis',
+        explain: cote === 'gauche' ? '🤚 La gauche, c’est le côté de ta main gauche.' : 'La droite, c’est le côté de ta main droite. ✋',
+        afterSay: `${r.n[answer]} est à ${cote} de ${r.n[1]}.`,
+    };
+}
+
+const formes: Activity = {
+    id: 'formes', icon: '🔷', title: 'Formes et positions', subtitle: 'Carré, rond… gauche, droite',
+    instruction: { text: 'Écoute bien et touche la bonne réponse.' },
+    make: () => shuffle([
+        ...sample(SHAPES, 4).map(formeQ),
+        ...sample([0, 1, 2, 3], 4).map((row, i) => positionQ(row, i % 2 === 0 ? 'gauche' : 'droite')!),
+    ]),
+    makeFor: (id) => {
+        const [kind, rest] = id.split(' : ');
+        if (kind === 'forme' && SHAPES.includes(rest as ShapeName)) return formeQ(rest as ShapeName);
+        if (kind === 'position') {
+            const [row, cote] = rest.split(' ');
+            return cote === 'gauche' || cote === 'droite' ? positionQ(+row, cote) : null;
+        }
+        return null;
+    },
+};
+
+/* =========================================================================
+   RENDRE LA MONNAIE — « Je paie avec 10 €, ça coûte 7 €, combien on me rend ? »
+   ========================================================================= */
+function rendreQ(paye: number, prix: number): Question | null {
+    if (prix <= 0 || prix >= paye || ![5, 10, 20, 50].includes(paye)) return null;
+    const rendu = paye - prix;
+    const achat = pick(ACHATS);
+    const texte = `Tu achètes ${achat.nom} à ${prix} euros. Tu donnes un billet de ${paye} euros. Combien le marchand te rend-il ?`;
+    return {
+        id: `${paye}-${prix}`, type: 'choice',
+        prompt: {
+            visual: (
+                <div className="rendre">
+                    <div className="price-tag"><span className="price-emoji">{achat.e}</span><span className="price-label">{prix} €</span></div>
+                    <span className="op">←</span>
+                    <MoneyRow values={[paye]} />
+                </div>
+            ),
+            text: `Tu donnes ${paye} €. Combien te rend-on ?`,
+        },
+        say: texte,
+        choices: numberChoices(rendu, paye).map((c) => ({ label: `${c.label} €`, value: c.label })),
+        answer: rendu, choiceClass: 'numbers',
+        reveal: `${paye} − ${prix} = ${rendu} €`,
+        explain: `On enlève le prix de ce qu'on donne : ${paye} − ${prix} = ${rendu}. Le marchand rend ${rendu} €.`,
+        afterSay: `Le marchand te rend ${rendu} euros.`,
+    };
+}
+
+const rendre: Activity = {
+    id: 'monnaie-rendre', icon: '🔙', title: 'Rendre la monnaie', subtitle: 'Combien me rend-on ?',
+    instruction: { text: 'Écoute l’histoire : combien le marchand doit-il te rendre ?', help: 'On enlève le prix de l’argent donné.' },
+    make: () => unique(6, (i) => {
+        const paye = i < 3 ? pick([5, 10]) : pick([10, 20]);
+        return rendreQ(paye, rand(1, paye - 1))!;
+    }),
+    makeFor: (id) => {
+        const [a, b] = id.split('-').map(Number);
+        return rendreQ(a, b);
+    },
+};
+
 export const maths: Subject = {
     id: 'maths', name: 'Maths', icon: '📙', color: '#F59E0B', lang: 'fr-FR',
-    activities: [additions, soustractions, problemes, dizaines, decomposer, additionsMultiples, centaines, monnaieCompter, monnaiePayer],
+    activities: [additions, soustractions, problemes, comparer, suites, dizaines, decomposer, additionsMultiples, centaines, heure, formes, monnaieCompter, monnaiePayer, rendre],
 };

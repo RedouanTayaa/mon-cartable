@@ -18,6 +18,7 @@ Route::prefix('/profils/{profile}')
         Route::get('/', [LearnController::class, 'home'])->name('learn.home');
         Route::get('/suivi', [ProgressController::class, 'show'])->name('progress.show');
         Route::post('/resultats', [AttemptController::class, 'store'])->name('attempts.store');
+        Route::get('/badges', [LearnController::class, 'badges'])->name('badges');
         Route::get('/coran', [LearnController::class, 'coran'])->name('coran.index');
         Route::get('/coran/{sourate}', [LearnController::class, 'sourate'])->where('sourate', '[a-z0-9-]+')->name('coran.show');
         Route::get('/{subject}', [LearnController::class, 'subject'])->name('learn.subject');

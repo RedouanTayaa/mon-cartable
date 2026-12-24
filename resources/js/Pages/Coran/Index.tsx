@@ -22,6 +22,14 @@ export default function CoranIndex({ profile, listens }: Props) {
                 </h1>
                 <span className="who-chip" style={{ background: profile.color }}>{profile.avatar} {profile.name}</span>
             </header>
+            <Link href={url.sourate(profile.id, 'quiz')} className="defi-banner quiz-banner card-3d">
+                <span className="defi-icon">🎧</span>
+                <span className="defi-text">
+                    <strong>Quelle sourate ?</strong>
+                    <small>Écoute un extrait et retrouve la sourate</small>
+                </span>
+                <span className="defi-state">C’est parti !</span>
+            </Link>
             <div className="sourate-grid">
                 {SOURATES.map((s) => (
                     <Link key={s.id} href={url.sourate(profile.id, s.id)} className="sourate-card card-3d">

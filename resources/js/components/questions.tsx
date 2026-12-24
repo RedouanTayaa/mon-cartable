@@ -307,7 +307,9 @@ export function PayView({ q, ctx }: { q: PayQuestion; ctx: QuestionCtx }) {
 }
 
 /* ---------- Écrire au clavier (dictée) ---------- */
-const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[’']/g, "'");
+// majuscules, espaces en trop et point final ne comptent pas
+const normalize = (s: string) =>
+    s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[’']/g, "'").replace(/\s*[.!?]+$/, '');
 const withoutAccents = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 export function WriteView({ q, ctx }: { q: WriteQuestion; ctx: QuestionCtx }) {
@@ -341,7 +343,7 @@ export function WriteView({ q, ctx }: { q: WriteQuestion; ctx: QuestionCtx }) {
 
     return (
         <form
-            className={`write ${done ? 'done' : ''}`}
+            className={`write ${done ? 'done' : ''} ${q.answer.length > 10 ? 'long' : ''}`}
             onSubmit={(e) => {
                 e.preventDefault();
                 check();
