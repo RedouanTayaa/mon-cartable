@@ -41,7 +41,7 @@ export interface ChoiceQuestion extends BaseQuestion {
     /** label : texte, nombre ou petit dessin (dans ce cas, `value` est obligatoire) */
     choices: { label: string | number | ReactElement; value?: ChoiceValue }[];
     answer: ChoiceValue;
-    choiceClass?: 'emojis' | 'syllables' | 'words' | 'numbers' | 'yesno' | 'letters' | 'calendar' | 'scenes' | 'sentences';
+    choiceClass?: 'emojis' | 'syllables' | 'words' | 'numbers' | 'yesno' | 'letters' | 'calendar' | 'scenes' | 'sentences' | 'phrase-mots';
     choiceLang?: Lang;
 }
 

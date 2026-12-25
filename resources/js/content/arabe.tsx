@@ -714,6 +714,112 @@ const contraires: Activity = {
     makeFor: contraireQ,
 };
 
+/* =========================================================================
+   رَتِّبِ الْكَلِمَاتِ — remettre les mots dans l'ordre pour faire une phrase
+   ========================================================================= */
+const PHRASES_AR = [
+    { e: '🐱', t: 'هٰذَا قِطٌّ صَغِيرٌ.' },
+    { e: '👦📖', t: 'اَلْوَلَدُ يَقْرَأُ كِتَابًا.' },
+    { e: '👧🥛', t: 'اَلْبِنْتُ تَشْرَبُ الْحَلِيبَ.' },
+    { e: '👨🚗', t: 'أَبِي يَسُوقُ السَّيَّارَةَ.' },
+    { e: '☀️', t: 'اَلشَّمْسُ فِي السَّمَاءِ.' },
+    { e: '🐟', t: 'اَلسَّمَكَةُ فِي الْمَاءِ.' },
+    { e: '🐱🛏️', t: 'اَلْقِطُّ عَلَى السَّرِيرِ.' },
+    { e: '👦🏫', t: 'ذَهَبَ الْوَلَدُ إِلَى الْمَدْرَسَةِ.' },
+    { e: '👩🍲', t: 'أُمِّي تَطْبُخُ الطَّعَامَ.' },
+    { e: '🐕🌳', t: 'اَلْكَلْبُ يَجْرِي فِي الْحَدِيقَةِ.' },
+    { e: '🍎', t: 'هٰذِهِ تُفَّاحَةٌ حَمْرَاءُ.' },
+    { e: '❤️👩', t: 'أَنَا أُحِبُّ أُمِّي.' },
+];
+
+function phraseArQ(p: (typeof PHRASES_AR)[number]): Question {
+    return {
+        id: p.t, type: 'order',
+        // rien n'est lu avant : l'enfant lit les mots et construit la phrase (de droite à gauche)
+        prompt: { emoji: p.e },
+        pieces: p.t.split(' '), sayPieces: false,
+        afterSay: p.t,
+    };
+}
+
+const phrasesAr: Activity = {
+    id: 'phrases', icon: '🔀', title: 'Range les mots', native: 'رَتِّبِ الْكَلِمَاتِ',
+    instruction: {
+        text: 'رَتِّبِ الْكَلِمَاتِ لِتُكَوِّنَ جُمْلَةً',
+        help: 'Touche les mots dans l’ordre pour faire une phrase (de droite à gauche).',
+    },
+    make: () => sample(PHRASES_AR, 6).map(phraseArQ),
+    makeFor: (id) => {
+        const p = PHRASES_AR.find((x) => x.t === id);
+        return p ? phraseArQ(p) : null;
+    },
+};
+
+/* =========================================================================
+   الْمُثَنَّى — le duel : deux choses (وَلَدٌ → وَلَدَانِ، شَجَرَةٌ → شَجَرَتَانِ)
+   ========================================================================= */
+/** s = singulier, d = duel, faux = une forme fausse mais tentante */
+const DUELS = [
+    // masculins : on ajoute انِ
+    { s: 'وَلَدٌ', d: 'وَلَدَانِ', faux: 'وَلَدَتَانِ', e: '👦' },
+    { s: 'قَلَمٌ', d: 'قَلَمَانِ', faux: 'قَلَمَتَانِ', e: '✏️' },
+    { s: 'كِتَابٌ', d: 'كِتَابَانِ', faux: 'كِتَابَتَانِ', e: '📖' },
+    { s: 'كَلْبٌ', d: 'كَلْبَانِ', faux: 'كَلْبَتَانِ', e: '🐶' },
+    { s: 'بَابٌ', d: 'بَابَانِ', faux: 'بَابَتَانِ', e: '🚪' },
+    { s: 'جَمَلٌ', d: 'جَمَلَانِ', faux: 'جَمَلَتَانِ', e: '🐪' },
+    { s: 'بَيْتٌ', d: 'بَيْتَانِ', faux: 'بَيْتَتَانِ', e: '🏠' },
+    { s: 'حِصَانٌ', d: 'حِصَانَانِ', faux: 'حِصَانَتَانِ', e: '🐴' },
+    // féminins : le ة devient ت, puis on ajoute انِ
+    { s: 'بِنْتٌ', d: 'بِنْتَانِ', faux: 'بِنْتَتَانِ', e: '👧' },
+    { s: 'شَجَرَةٌ', d: 'شَجَرَتَانِ', faux: 'شَجَرَةَانِ', e: '🌳' },
+    { s: 'وَرْدَةٌ', d: 'وَرْدَتَانِ', faux: 'وَرْدَةَانِ', e: '🌹' },
+    { s: 'سَمَكَةٌ', d: 'سَمَكَتَانِ', faux: 'سَمَكَةَانِ', e: '🐟' },
+    { s: 'تُفَّاحَةٌ', d: 'تُفَّاحَتَانِ', faux: 'تُفَّاحَةَانِ', e: '🍎' },
+    { s: 'سَيَّارَةٌ', d: 'سَيَّارَتَانِ', faux: 'سَيَّارَةَانِ', e: '🚗' },
+    { s: 'كُرَةٌ', d: 'كُرَتَانِ', faux: 'كُرَةَانِ', e: '⚽' },
+    { s: 'بَقَرَةٌ', d: 'بَقَرَتَانِ', faux: 'بَقَرَةَانِ', e: '🐮' },
+];
+
+function duelQ(x: (typeof DUELS)[number]): Question {
+    const avecTa = x.s.includes('ة');
+    return {
+        id: x.s, type: 'choice',
+        prompt: {
+            visual: (
+                <div className="hadha">
+                    <div className="prompt-emoji">{x.e}{x.e}</div>
+                    <div className="hadha-line ar" dir="rtl">{x.s} + {x.s} = <span className="hadha-blank">؟</span></div>
+                </div>
+            ),
+        },
+        // pièges : la mauvaise terminaison, et le mot resté au singulier
+        choices: shuffle([x.d, x.faux, x.s]).map((label) => ({ label })), answer: x.d,
+        choiceClass: 'calendar', choiceLang: 'ar',
+        reveal: `${x.e}${x.e} ${x.d}`,
+        explain: avecTa
+            ? 'Le mot finit par ة : le ة devient ت, puis on ajoute انِ.'
+            : 'Pour dire « deux », on ajoute انِ à la fin du mot.',
+        afterSay: x.d,
+    };
+}
+
+const duel: Activity = {
+    id: 'duel', icon: '✌️', title: 'Le duel (deux)', native: 'الْمُثَنَّى',
+    instruction: {
+        text: 'اِخْتَرِ الْمُثَنَّى',
+        help: 'Pour dire « deux », on ajoute انِ à la fin du mot. Si le mot finit par ة, le ة devient ت.',
+    },
+    // 4 masculins et 4 féminins
+    make: () => shuffle([
+        ...sample(DUELS.filter((x) => !x.s.includes('ة') && x.s !== 'بِنْتٌ'), 4),
+        ...sample(DUELS.filter((x) => x.s.includes('ة') || x.s === 'بِنْتٌ'), 4),
+    ]).map(duelQ),
+    makeFor: (id) => {
+        const x = DUELS.find((y) => y.s === id);
+        return x ? duelQ(x) : null;
+    },
+};
+
 /* ---------- الْأَيَّامُ وَالشُّهُورُ — jours, mois, hier / aujourd'hui / demain ---------- */
 // Noms écrits « à la pause » (sans voyelle de cas à la fin) pour pouvoir les placer dans toutes les phrases.
 // Mois : noms en usage au Maroc.
@@ -749,5 +855,5 @@ const taqwim = calendarActivities({
 
 export const arabe: Subject = {
     id: 'arabe', name: 'Arabe', native: 'الْعَرَبِيَّةُ', icon: '📗', color: '#16A34A', lang: 'ar-SA',
-    activities: [lettres, formes, voyelles, tanwin, consignes, vocabulaire, ...themesAr, hadha, adjectifs, contraires, syllabes, dictee, lectureAr, nombres, ...taqwim],
+    activities: [lettres, formes, voyelles, tanwin, consignes, vocabulaire, ...themesAr, hadha, adjectifs, duel, contraires, syllabes, phrasesAr, dictee, lectureAr, nombres, ...taqwim],
 };

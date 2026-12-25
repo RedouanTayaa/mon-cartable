@@ -87,6 +87,18 @@ const PHRASES_ORDRE = [
     { e: '🚲', t: 'Mon frère a un vélo.' },
     { e: '🐦', t: 'L’oiseau chante.' },
     { e: '🏫', t: 'Je vais à l’école.' },
+    { e: '🐶', t: 'Le chien court dans le jardin.' },
+    { e: '🍲', t: 'Maman prépare le repas.' },
+    { e: '🎨', t: 'Tu dessines un beau soleil.' },
+    { e: '👶', t: 'Le bébé pleure fort.' },
+    { e: '🥛', t: 'Adam boit un verre de lait.' },
+    { e: '🎵', t: 'Lina chante une chanson.' },
+    { e: '🐰', t: 'Le lapin mange une carotte.' },
+    { e: '🧑‍🏫', t: 'Le maître écrit au tableau.' },
+    { e: '🌙', t: 'La lune brille dans le ciel.' },
+    { e: '🚗', t: 'Papa lave la voiture.' },
+    { e: '🐦', t: 'Les oiseaux volent dans le ciel.' },
+    { e: '🛏️', t: 'Je dors dans mon lit.' },
 ];
 
 /** 'ma' → ['m', 'a'] (null si ce n'est pas une syllabe de nos listes) */
@@ -728,6 +740,56 @@ const dicteePhrases: Activity = {
     },
 };
 
+/* =========================================================================
+   TROUVE LE VERBE — toucher le verbe dans la phrase
+   ========================================================================= */
+/** v = position du verbe dans la phrase (0 = premier mot) ; qui = qui fait l'action */
+const PHRASES_VERBE = [
+    { t: 'Le chat dort sur le lit.', v: 2, qui: 'le chat' },
+    { t: 'Papa lit un livre.', v: 1, qui: 'Papa' },
+    { t: 'Je mange une pomme.', v: 1, qui: 'je' },
+    { t: 'Lina chante une chanson.', v: 1, qui: 'Lina' },
+    { t: 'Le chien court dans le jardin.', v: 2, qui: 'le chien' },
+    { t: 'Maman prépare le repas.', v: 1, qui: 'Maman' },
+    { t: 'Les oiseaux volent dans le ciel.', v: 2, qui: 'les oiseaux' },
+    { t: 'Nous jouons au ballon.', v: 1, qui: 'nous' },
+    { t: 'Tu dessines un soleil.', v: 1, qui: 'tu' },
+    { t: 'Le bébé pleure.', v: 2, qui: 'le bébé' },
+    { t: 'Sami regarde un dessin animé.', v: 1, qui: 'Sami' },
+    { t: 'La fille saute à la corde.', v: 2, qui: 'la fille' },
+    { t: 'Le poisson nage dans l’eau.', v: 2, qui: 'le poisson' },
+    { t: 'Adam boit du lait.', v: 1, qui: 'Adam' },
+    { t: 'Les enfants rient.', v: 2, qui: 'les enfants' },
+    { t: 'Le maître écrit au tableau.', v: 2, qui: 'le maître' },
+];
+
+function verbeQ(p: (typeof PHRASES_VERBE)[number]): Question {
+    const mots = p.t.split(' ');
+    const verbe = mots[p.v].replace(/[.!?]$/, '');
+    return {
+        id: p.t, type: 'choice',
+        // les mots restent dans l'ordre de la phrase : l'enfant touche le verbe
+        prompt: { emoji: '👆' },
+        choices: mots.map((m, i) => ({ label: m, value: i })), answer: p.v, choiceClass: 'phrase-mots',
+        reveal: `Le verbe : ${verbe}`,
+        explain: `« ${verbe} », c’est l’action : c’est ce que fait ${p.qui}.`,
+        afterSay: `${p.t} Le verbe, c'est ${verbe}.`,
+    };
+}
+
+const verbe: Activity = {
+    id: 'verbe', icon: '🏃', title: 'Trouve le verbe', subtitle: 'Le mot de l’action',
+    instruction: {
+        text: 'Touche le verbe dans la phrase.',
+        help: 'Le verbe, c’est l’action : ce que fait quelqu’un ou quelque chose (dort, mange, court…).',
+    },
+    make: () => sample(PHRASES_VERBE, 8).map(verbeQ),
+    makeFor: (id) => {
+        const p = PHRASES_VERBE.find((x) => x.t === id);
+        return p ? verbeQ(p) : null;
+    },
+};
+
 /* ---------- Jours, mois, hier / aujourd'hui / demain ---------- */
 const calendrier = calendarActivities({
     days: ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'],
@@ -758,5 +820,5 @@ const calendrier = calendarActivities({
 
 export const francais: Subject = {
     id: 'francais', name: 'Français', icon: '📘', color: '#3B82F6', lang: 'fr-FR',
-    activities: [fusion, syllabes, sons, miroirs, difficiles, ecritures, lireMots, comprendre, histoires, dictee, dicteePhrases, rimes, determinants, phrase, rangeMots, ...calendrier],
+    activities: [fusion, syllabes, sons, miroirs, difficiles, ecritures, lireMots, comprendre, histoires, dictee, dicteePhrases, rimes, determinants, phrase, rangeMots, verbe, ...calendrier],
 };
